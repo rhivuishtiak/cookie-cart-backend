@@ -1,5 +1,7 @@
 # Cookie Cart Backend
 
+> Create `.env, .env.dev, .env.stg, .env.prod` files based on `.env.example` and fill in the required values.
+
 ## Development Commands
 
 ### Local Development
