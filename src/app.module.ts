@@ -45,12 +45,18 @@ import { RefundReasonModule } from './refund-reasons/refund-reasons.module';
 import { NotifyLogsModule } from './notify-logs/notify-logs.module';
 import { BecomeSellerModule } from './become-seller/become-seller.module';
 import { OwnershipTransferModule } from './ownership-transfer/ownership-transfer.module';
+import { DatabaseModule } from './database/database.module';
+
 @Module({
   imports: [
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV || 'dev'}`,
+    }),
+    DatabaseModule,
     StripeModule.forRoot({
       apiKey: process.env.STRIPE_API_KEY,
-      apiVersion: '2022-11-15',
+      apiVersion: '2025-03-31.basil',
     }),
     UsersModule,
     CommonModule,
