@@ -63,7 +63,7 @@ export class CreateSettingsRelatedTables1712944800001
             isNullable: true,
           },
           {
-            name: 'formattedAddress',
+            name: 'formatted_address',
             type: 'varchar',
             length: '255',
             isNullable: false,
@@ -187,42 +187,42 @@ export class CreateSettingsRelatedTables1712944800001
             generationStrategy: 'increment',
           },
           {
-            name: 'metaTitle',
+            name: 'meta_title',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'metaDescription',
+            name: 'meta_description',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'ogTitle',
+            name: 'og_title',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'ogDescription',
+            name: 'og_description',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'twitterHandle',
+            name: 'twitter_handle',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'twitterCardType',
+            name: 'twitter_card_type',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'metaTags',
+            name: 'meta_tags',
             type: 'varchar',
             isNullable: true,
           },
           {
-            name: 'canonicalUrl',
+            name: 'canonical_url',
             type: 'varchar',
             isNullable: true,
           },
@@ -348,6 +348,7 @@ export class CreateSettingsRelatedTables1712944800001
           {
             name: 'title',
             type: 'varchar',
+            length: '255',
             isNullable: false,
           },
           {
@@ -366,7 +367,7 @@ export class CreateSettingsRelatedTables1712944800001
             isNullable: false,
           },
           {
-            name: 'isUnderMaintenance',
+            name: 'is_under_maintenance',
             type: 'boolean',
             default: false,
           },
@@ -442,7 +443,7 @@ export class CreateSettingsRelatedTables1712944800001
             isNullable: false,
           },
           {
-            name: 'popUpExpiredIn',
+            name: 'pop_up_expired_in',
             type: 'int',
             isNullable: false,
           },
@@ -485,22 +486,22 @@ export class CreateSettingsRelatedTables1712944800001
             isNullable: false,
           },
           {
-            name: 'popUpDelay',
+            name: 'pop_up_delay',
             type: 'int',
             isNullable: false,
           },
           {
-            name: 'popUpExpiredIn',
+            name: 'pop_up_expired_in',
             type: 'int',
             isNullable: false,
           },
           {
-            name: 'isPopUpNotShow',
+            name: 'is_pop_up_not_show',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'popUpNotShowId',
+            name: 'pop_up_not_show_id',
             type: 'int',
             isNullable: true,
           },
@@ -523,22 +524,20 @@ export class CreateSettingsRelatedTables1712944800001
     // Add foreign keys to settings table
     await queryRunner.query(`
       ALTER TABLE "settings" 
-      ADD COLUMN "contactDetailsId" integer,
-      ADD COLUMN "seoSettingsId" integer,
-      ADD COLUMN "serverInfoId" integer,
-      ADD COLUMN "currencyOptionsId" integer,
-      ADD COLUMN "maintenanceSettingsId" integer,
-      ADD COLUMN "logoSettingsId" integer,
-      ADD COLUMN "promoPopupId" integer,
-      ADD COLUMN "googleSettingsId" integer,
-      ADD COLUMN "facebookSettingsId" integer
+      ADD COLUMN "contact_details_id" integer,
+      ADD COLUMN "seo_settings_id" integer,
+      ADD COLUMN "server_info_id" integer,
+      ADD COLUMN "currency_options_id" integer,
+      ADD COLUMN "maintenance_settings_id" integer,
+      ADD COLUMN "logo_settings_id" integer,
+      ADD COLUMN "promo_popup_id" integer
     `);
 
     await queryRunner.createForeignKey(
       'settings',
       new TableForeignKey({
         name: 'FK_settings_contact_details',
-        columnNames: ['contactDetailsId'],
+        columnNames: ['contact_details_id'],
         referencedTableName: 'contact_details',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -549,7 +548,7 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_seo_settings',
-        columnNames: ['seoSettingsId'],
+        columnNames: ['seo_settings_id'],
         referencedTableName: 'seo_settings',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -560,7 +559,7 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_server_infos',
-        columnNames: ['serverInfoId'],
+        columnNames: ['server_info_id'],
         referencedTableName: 'server_infos',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -571,7 +570,7 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_currency_options',
-        columnNames: ['currencyOptionsId'],
+        columnNames: ['currency_options_id'],
         referencedTableName: 'currency_options',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -582,7 +581,7 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_maintenance_settings',
-        columnNames: ['maintenanceSettingsId'],
+        columnNames: ['maintenance_settings_id'],
         referencedTableName: 'maintenance_settings',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -593,7 +592,7 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_logo_settings',
-        columnNames: ['logoSettingsId'],
+        columnNames: ['logo_settings_id'],
         referencedTableName: 'logo_settings',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -604,30 +603,8 @@ export class CreateSettingsRelatedTables1712944800001
       'settings',
       new TableForeignKey({
         name: 'FK_settings_promo_popups',
-        columnNames: ['promoPopupId'],
+        columnNames: ['promo_popup_id'],
         referencedTableName: 'promo_popups',
-        referencedColumnNames: ['id'],
-        onDelete: 'SET NULL',
-      }),
-    );
-
-    await queryRunner.createForeignKey(
-      'settings',
-      new TableForeignKey({
-        name: 'FK_settings_google_settings',
-        columnNames: ['googleSettingsId'],
-        referencedTableName: 'google_settings',
-        referencedColumnNames: ['id'],
-        onDelete: 'SET NULL',
-      }),
-    );
-
-    await queryRunner.createForeignKey(
-      'settings',
-      new TableForeignKey({
-        name: 'FK_settings_facebook_settings',
-        columnNames: ['facebookSettingsId'],
-        referencedTableName: 'facebook_settings',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
       }),
@@ -638,7 +615,7 @@ export class CreateSettingsRelatedTables1712944800001
       'promo_popups',
       new TableForeignKey({
         name: 'FK_promo_popups_popup_not_shows',
-        columnNames: ['popUpNotShowId'],
+        columnNames: ['pop_up_not_show_id'],
         referencedTableName: 'popup_not_shows',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -677,7 +654,7 @@ export class CreateSettingsRelatedTables1712944800001
       'seo_settings',
       new TableIndex({
         name: 'IDX_SEO_SETTINGS_META_TITLE',
-        columnNames: ['metaTitle'],
+        columnNames: ['meta_title'],
         isUnique: false,
       }),
     );
@@ -761,10 +738,8 @@ export class CreateSettingsRelatedTables1712944800001
     // Drop foreign keys from settings table
     await queryRunner.dropForeignKey(
       'settings',
-      'FK_settings_facebook_settings',
+      'FK_settings_promo_popups',
     );
-    await queryRunner.dropForeignKey('settings', 'FK_settings_google_settings');
-    await queryRunner.dropForeignKey('settings', 'FK_settings_promo_popups');
     await queryRunner.dropForeignKey('settings', 'FK_settings_logo_settings');
     await queryRunner.dropForeignKey(
       'settings',
@@ -781,15 +756,13 @@ export class CreateSettingsRelatedTables1712944800001
     // Drop columns from settings table
     await queryRunner.query(`
       ALTER TABLE "settings" 
-      DROP COLUMN "facebookSettingsId",
-      DROP COLUMN "googleSettingsId",
-      DROP COLUMN "promoPopupId",
-      DROP COLUMN "logoSettingsId",
-      DROP COLUMN "maintenanceSettingsId",
-      DROP COLUMN "currencyOptionsId",
-      DROP COLUMN "serverInfoId",
-      DROP COLUMN "seoSettingsId",
-      DROP COLUMN "contactDetailsId"
+      DROP COLUMN "promo_popup_id",
+      DROP COLUMN "logo_settings_id",
+      DROP COLUMN "maintenance_settings_id",
+      DROP COLUMN "currency_options_id",
+      DROP COLUMN "server_info_id",
+      DROP COLUMN "seo_settings_id",
+      DROP COLUMN "contact_details_id"
     `);
 
     // Drop tables in reverse order

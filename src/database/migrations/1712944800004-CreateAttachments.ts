@@ -50,14 +50,14 @@ export class CreateAttachments1712944800004 implements MigrationInterface {
     // For SeoSettings (ogImage)
     await queryRunner.query(`
       ALTER TABLE "seo_settings" 
-      ADD COLUMN "ogImageId" integer
+      ADD COLUMN "og_image_id" integer
     `);
 
     await queryRunner.createForeignKey(
       'seo_settings',
       new TableForeignKey({
         name: 'FK_seo_settings_attachments',
-        columnNames: ['ogImageId'],
+        columnNames: ['og_image_id'],
         referencedTableName: 'attachments',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -67,14 +67,14 @@ export class CreateAttachments1712944800004 implements MigrationInterface {
     // For Maintenance (image)
     await queryRunner.query(`
       ALTER TABLE "maintenance_settings" 
-      ADD COLUMN "imageId" integer
+      ADD COLUMN "image_id" integer
     `);
 
     await queryRunner.createForeignKey(
       'maintenance_settings',
       new TableForeignKey({
         name: 'FK_maintenance_settings_attachments',
-        columnNames: ['imageId'],
+        columnNames: ['image_id'],
         referencedTableName: 'attachments',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -84,14 +84,14 @@ export class CreateAttachments1712944800004 implements MigrationInterface {
     // For PromoPopup (image)
     await queryRunner.query(`
       ALTER TABLE "promo_popups" 
-      ADD COLUMN "imageId" integer
+      ADD COLUMN "image_id" integer
     `);
 
     await queryRunner.createForeignKey(
       'promo_popups',
       new TableForeignKey({
         name: 'FK_promo_popups_attachments',
-        columnNames: ['imageId'],
+        columnNames: ['image_id'],
         referencedTableName: 'attachments',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -117,15 +117,15 @@ export class CreateAttachments1712944800004 implements MigrationInterface {
     // Drop attachment columns
     await queryRunner.query(`
       ALTER TABLE "promo_popups" 
-      DROP COLUMN "imageId"
+      DROP COLUMN "image_id"
     `);
     await queryRunner.query(`
       ALTER TABLE "maintenance_settings" 
-      DROP COLUMN "imageId"
+      DROP COLUMN "image_id"
     `);
     await queryRunner.query(`
       ALTER TABLE "seo_settings" 
-      DROP COLUMN "ogImageId"
+      DROP COLUMN "og_image_id"
     `);
 
     // Drop attachments table
