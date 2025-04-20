@@ -165,6 +165,7 @@ export class CreateSettingsTables1712944800000 implements MigrationInterface {
             name: 'max_shop_distance',
             type: 'int',
             default: 0,
+            isNullable: true,
           },
           {
             name: 'minimum_order_amount',

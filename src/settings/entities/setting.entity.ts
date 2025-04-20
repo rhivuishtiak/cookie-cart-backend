@@ -361,7 +361,7 @@ export class Setting extends CoreEntity {
   @Column({ name: 'maximum_question_limit' })
   maximumQuestionLimit: number;
 
-  @Column({ name: 'max_shop_distance', default: 0 })
+  @Column({ name: 'max_shop_distance', default: 0, nullable: true })
   maxShopDistance: number;
 
   @Column({ name: 'minimum_order_amount' })
