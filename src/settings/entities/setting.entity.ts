@@ -6,9 +6,6 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { Attachment } from 'src/common/entities/attachment.entity';
 import { CoreEntity } from 'src/common/entities/core.entity';
@@ -16,9 +13,6 @@ import { CoreEntity } from 'src/common/entities/core.entity';
 @Entity('locations')
 @Index(['lat', 'lng'])
 export class Location extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column('decimal', { precision: 10, scale: 8 })
   lat: number;
 
@@ -37,22 +31,13 @@ export class Location extends CoreEntity {
   @Column({ nullable: true })
   zip: string;
 
-  @Column()
+  @Column({ name: 'formatted_address' })
   formattedAddress: string;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('contact_details')
 @Index(['contact', 'website'])
 export class ContactDetails extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   contact: string;
 
@@ -60,25 +45,16 @@ export class ContactDetails extends CoreEntity {
   website: string;
 
   @OneToOne(() => Location, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'location_id' })
   location: Location;
 
   @OneToMany(() => ShopSocials, (social) => social.contactDetails)
   socials: ShopSocials[];
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('shop_socials')
 @Index(['icon'])
 export class ShopSocials extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   icon: string;
 
@@ -88,79 +64,52 @@ export class ShopSocials extends CoreEntity {
   @ManyToOne('ContactDetails', 'socials', { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'contact_details_id' })
   contactDetails: ContactDetails;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('logo_settings')
 export class LogoSettings extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   original: string;
 
   @Column()
   thumbnail: string;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('seo_settings')
 @Index(['metaTitle'])
 export class SeoSettings extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ nullable: true })
+  @Column({ name: 'meta_title', nullable: true })
   metaTitle: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'meta_description', nullable: true })
   metaDescription: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'og_title', nullable: true })
   ogTitle: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'og_description', nullable: true })
   ogDescription: string;
 
   @OneToOne(() => Attachment, { cascade: true, nullable: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'og_image_id' })
   ogImage: Attachment;
 
-  @Column({ nullable: true })
+  @Column({ name: 'twitter_handle', nullable: true })
   twitterHandle: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'twitter_card_type', nullable: true })
   twitterCardType: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'meta_tags', nullable: true })
   metaTags: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'canonical_url', nullable: true })
   canonicalUrl: string;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('server_infos')
 @Index(['memory_limit'])
 export class ServerInfo extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   memory_limit: string;
 
@@ -175,40 +124,22 @@ export class ServerInfo extends CoreEntity {
 
   @Column()
   upload_max_filesize: number;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('currency_options')
 @Index(['formation'])
 export class CurrencyOptions extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   formation: string;
 
   @Column()
   fractions: number;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('maintenance_settings')
 export class Maintenance extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @OneToOne(() => Attachment, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'image_id' })
   image: Attachment;
 
   @Column()
@@ -223,41 +154,23 @@ export class Maintenance extends CoreEntity {
   @Column()
   until: string;
 
-  @Column()
+  @Column({ name: 'is_under_maintenance' })
   isUnderMaintenance: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('popup_not_shows')
 export class PopUpNotShow extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   title: string;
 
-  @Column()
+  @Column({ name: 'pop_up_expired_in' })
   popUpExpiredIn: number;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('promo_popups')
 export class PromoPopup extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @OneToOne(() => Attachment, { cascade: true, nullable: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'image_id' })
   image: Attachment;
 
   @Column()
@@ -266,254 +179,155 @@ export class PromoPopup extends CoreEntity {
   @Column('text')
   description: string;
 
-  @Column()
+  @Column({ name: 'pop_up_delay' })
   popUpDelay: number;
 
-  @Column()
+  @Column({ name: 'pop_up_expired_in' })
   popUpExpiredIn: number;
 
-  @Column()
+  @Column({ name: 'is_pop_up_not_show' })
   isPopUpNotShow: boolean;
 
   @OneToOne(() => PopUpNotShow, { cascade: true, nullable: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'pop_up_not_show_id' })
   popUpNotShow: PopUpNotShow;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('email_admins')
 export class EmailAdmin extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('email_vendors')
 export class EmailVendor extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'create_review', default: false })
   createReview: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'create_question', default: false })
   createQuestion: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('email_customers')
 export class EmailCustomer extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'answer_question', default: false })
   answerQuestion: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('email_events')
 export class EmailEvent extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @OneToOne(() => EmailAdmin, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'admin_id' })
   admin: EmailAdmin;
 
   @OneToOne(() => EmailVendor, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'vendor_id' })
   vendor: EmailVendor;
 
   @OneToOne(() => EmailCustomer, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'customer_id' })
   customer: EmailCustomer;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('sms_admins')
 export class SmsAdmin extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('sms_vendors')
 export class SmsVendor extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('sms_customers')
 export class SmsCustomer extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'refund_order', default: false })
   refundOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'payment_order', default: false })
   paymentOrder: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'status_change_order', default: false })
   statusChangeOrder: boolean;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('sms_events')
 export class SmsEvent extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @OneToOne(() => SmsAdmin, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'admin_id' })
   admin: SmsAdmin;
 
   @OneToOne(() => SmsVendor, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'vendor_id' })
   vendor: SmsVendor;
 
   @OneToOne(() => SmsCustomer, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'customer_id' })
   customer: SmsCustomer;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('google_settings')
 export class GoogleSettings extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'is_enable', default: false })
   isEnable: boolean;
 
-  @Column({ nullable: true })
+  @Column({ name: 'tag_manager_id', nullable: true })
   tagManagerId: string;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('facebook_settings')
 export class FacebookSettings extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ default: false })
+  @Column({ name: 'is_enable', default: false })
   isEnable: boolean;
 
-  @Column({ nullable: true })
+  @Column({ name: 'app_id', nullable: true })
   appId: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'page_id', nullable: true })
   pageId: string;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('settings')
 @Index(['language', 'currency'])
 export class Setting extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   language: string;
 
@@ -523,135 +337,135 @@ export class Setting extends CoreEntity {
   @Column()
   currency: string;
 
-  @Column()
+  @Column({ name: 'currency_to_wallet_ratio' })
   currencyToWalletRatio: number;
 
-  @Column()
+  @Column({ name: 'default_ai' })
   defaultAi: string;
 
-  @Column()
+  @Column({ name: 'default_payment_gateway' })
   defaultPaymentGateway: string;
 
-  @Column()
+  @Column({ name: 'free_shipping' })
   freeShipping: boolean;
 
-  @Column()
+  @Column({ name: 'free_shipping_amount' })
   freeShippingAmount: number;
 
-  @Column()
+  @Column({ name: 'guest_checkout' })
   guestCheckout: boolean;
 
-  @Column()
+  @Column({ name: 'is_product_review' })
   isProductReview: boolean;
 
-  @Column()
+  @Column({ name: 'maximum_question_limit' })
   maximumQuestionLimit: number;
 
-  @Column({ default: 0 })
+  @Column({ name: 'max_shop_distance', default: 0 })
   maxShopDistance: number;
 
-  @Column()
+  @Column({ name: 'minimum_order_amount' })
   minimumOrderAmount: number;
 
-  @Column()
+  @Column({ name: 'shipping_class' })
   shippingClass: number;
 
-  @Column()
+  @Column({ name: 'signup_points' })
   signupPoints: number;
 
-  @Column()
+  @Column({ name: 'site_subtitle' })
   siteSubtitle: string;
 
-  @Column()
+  @Column({ name: 'site_title' })
   siteTitle: string;
 
-  @Column()
+  @Column({ name: 'stripe_card_only' })
   StripeCardOnly: boolean;
 
-  @Column()
+  @Column({ name: 'tax_class' })
   taxClass: number;
 
-  @Column()
+  @Column({ name: 'use_ai' })
   useAi: boolean;
 
-  @Column()
+  @Column({ name: 'use_cash_on_delivery' })
   useCashOnDelivery: boolean;
 
-  @Column()
+  @Column({ name: 'use_enable_gateway' })
   useEnableGateway: boolean;
 
-  @Column()
+  @Column({ name: 'use_google_map' })
   useGoogleMap: boolean;
 
-  @Column()
+  @Column({ name: 'use_must_verify_email' })
   useMustVerifyEmail: boolean;
 
-  @Column()
+  @Column({ name: 'use_otp' })
   useOtp: boolean;
 
-  @Column()
+  @Column({ name: 'is_under_maintenance' })
   isUnderMaintenance: boolean;
 
-  @Column({ default: false, nullable: true })
+  @Column({ name: 'is_promo_pop_up', default: false, nullable: true })
   isPromoPopUp: boolean;
 
-  @Column()
+  @Column({ name: 'is_multi_commission_rate' })
   isMultiCommissionRate: boolean;
 
-  @Column({ default: false, nullable: true })
+  @Column({ name: 'enable_terms', default: false, nullable: true })
   enableTerms: boolean;
 
-  @Column({ default: false, nullable: true })
+  @Column({ name: 'enable_coupons', default: false, nullable: true })
   enableCoupons: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'enable_email_for_digital_product', default: false })
   enableEmailForDigitalProduct: boolean;
 
-  @Column({ nullable: true })
+  @Column({ name: 'review_system', nullable: true })
   reviewSystem: string;
 
   @OneToOne(() => ContactDetails, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'contact_details_id' })
   contactDetails: ContactDetails;
 
   @OneToOne(() => SeoSettings, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'seo_settings_id' })
   seo: SeoSettings;
 
   @OneToOne(() => ServerInfo, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'server_info_id' })
   server_info: ServerInfo;
 
   @OneToOne(() => CurrencyOptions, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'currency_options_id' })
   currencyOptions: CurrencyOptions;
 
   @OneToOne(() => Maintenance, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'maintenance_settings_id' })
   maintenance: Maintenance;
 
   @OneToOne(() => PromoPopup, { cascade: true, nullable: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'promo_popup_id' })
   promoPopup?: PromoPopup;
 
   @OneToOne(() => LogoSettings, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'logo_settings_id' })
   logo: LogoSettings;
 
   @OneToOne(() => EmailEvent, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'email_event_id' })
   emailEvent: EmailEvent;
 
   @OneToOne(() => SmsEvent, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'sms_event_id' })
   smsEvent: SmsEvent;
 
   @OneToOne(() => GoogleSettings, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'google_settings_id' })
   googleSettings: GoogleSettings;
 
   @OneToOne(() => FacebookSettings, { cascade: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'facebook_settings_id' })
   facebookSettings: FacebookSettings;
 
   @OneToMany(() => DeliveryTime, (deliveryTime) => deliveryTime.setting)
@@ -659,20 +473,11 @@ export class Setting extends CoreEntity {
 
   @OneToMany(() => PaymentGateway, (paymentGateway) => paymentGateway.setting)
   paymentGateway: PaymentGateway[];
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('delivery_times')
 @Index(['title'])
 export class DeliveryTime extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   title: string;
 
@@ -682,20 +487,11 @@ export class DeliveryTime extends CoreEntity {
   @ManyToOne('Setting', 'deliveryTime', { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'setting_id' })
   setting: Setting;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }
 
 @Entity('payment_gateways')
 @Index(['name'])
 export class PaymentGateway extends CoreEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   name: string;
 
@@ -705,10 +501,4 @@ export class PaymentGateway extends CoreEntity {
   @ManyToOne('Setting', 'paymentGateway', { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'setting_id' })
   setting: Setting;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
 }

@@ -22,17 +22,17 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -65,27 +65,27 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'createReview',
+            name: 'create_review',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'createQuestion',
+            name: 'create_question',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -118,22 +118,22 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'answerQuestion',
+            name: 'answer_question',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -209,17 +209,17 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -252,17 +252,17 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -295,17 +295,17 @@ export class CreateEmailAndSmsTables1712944800003
             generationStrategy: 'increment',
           },
           {
-            name: 'refundOrder',
+            name: 'refund_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'paymentOrder',
+            name: 'payment_order',
             type: 'boolean',
             default: false,
           },
           {
-            name: 'statusChangeOrder',
+            name: 'status_change_order',
             type: 'boolean',
             default: false,
           },
@@ -371,8 +371,8 @@ export class CreateEmailAndSmsTables1712944800003
     // Add email and sms event id columns to settings table
     await queryRunner.query(`
       ALTER TABLE "settings" 
-      ADD COLUMN "emailEventId" integer,
-      ADD COLUMN "smsEventId" integer
+      ADD COLUMN "email_event_id" integer,
+      ADD COLUMN "sms_event_id" integer
     `);
 
     // Create foreign keys for email_events
@@ -448,7 +448,7 @@ export class CreateEmailAndSmsTables1712944800003
       'settings',
       new TableForeignKey({
         name: 'FK_settings_email_events',
-        columnNames: ['emailEventId'],
+        columnNames: ['email_event_id'],
         referencedTableName: 'email_events',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -459,7 +459,7 @@ export class CreateEmailAndSmsTables1712944800003
       'settings',
       new TableForeignKey({
         name: 'FK_settings_sms_events',
-        columnNames: ['smsEventId'],
+        columnNames: ['sms_event_id'],
         referencedTableName: 'sms_events',
         referencedColumnNames: ['id'],
         onDelete: 'SET NULL',
@@ -488,8 +488,8 @@ export class CreateEmailAndSmsTables1712944800003
     // Drop columns from settings table
     await queryRunner.query(`
       ALTER TABLE "settings" 
-      DROP COLUMN "smsEventId",
-      DROP COLUMN "emailEventId"
+      DROP COLUMN "sms_event_id",
+      DROP COLUMN "email_event_id"
     `);
 
     // Drop tables in reverse order
