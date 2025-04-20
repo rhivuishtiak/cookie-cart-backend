@@ -19,8 +19,10 @@ import { DataSource } from 'typeorm';
         database: configService.get('DB_DATABASE'),
         entities: [__dirname + '/../**/*.entity{.ts,.js}'],
         migrations: [__dirname + '/../migrations/*{.ts,.js}'],
-        migrationsRun: configService.get('NODE_ENV') === 'production',
-        synchronize: configService.get('NODE_ENV') !== 'production',
+        // migrationsRun: configService.get('NODE_ENV') === 'prod',
+        // synchronize: configService.get('NODE_ENV') !== 'prod',
+        migrationsRun: false,
+        synchronize: false,
         logging: configService.get('DB_LOGGING') === 'true',
         ssl:
           configService.get('NODE_ENV') === 'production'

@@ -289,7 +289,7 @@ export class OrdersService {
       (intent: PaymentIntent) =>
         intent.tracking_number === order.tracking_number &&
         intent.payment_gateway.toString().toLowerCase() ===
-          setting.options.paymentGateway.toString().toLowerCase(),
+          setting.paymentGateway.toString().toLowerCase(),
     );
     if (paymentIntent) {
       return paymentIntent;

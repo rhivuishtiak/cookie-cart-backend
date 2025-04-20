@@ -199,7 +199,7 @@ export class StripePaymentService {
     return {
       customer: currentCustomer.id,
       amount: Math.ceil(order.paid_total),
-      currency: process.env.DEFAULT_CURRENCY || setting.options.currency,
+      currency: process.env.DEFAULT_CURRENCY || setting.currency,
       payment_method_types: ['card'],
       metadata: {
         order_tracking_number: order.tracking_number,
