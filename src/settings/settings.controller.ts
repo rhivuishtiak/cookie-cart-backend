@@ -14,11 +14,13 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CreateSettingDto } from './dto/create-setting.dto';
 import { UpdateSettingDto } from './dto/update-setting.dto';
 import { SettingsService } from './settings.service';
-import { Setting } from './entities/setting.entity';
+import { SettingResponseTransformer } from './transformers/setting-response.transformer';
 
 @ApiTags('settings')
 @Controller('settings')
 export class SettingsController {
+  private readonly transformer = SettingResponseTransformer.getInstance();
+
   constructor(private readonly settingsService: SettingsService) {}
 
   @Post()
@@ -26,11 +28,11 @@ export class SettingsController {
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'Setting created successfully',
-    type: Setting,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async create(@Body() createSettingDto: CreateSettingDto): Promise<Setting> {
-    return await this.settingsService.create(createSettingDto);
+  async create(@Body() createSettingDto: CreateSettingDto): Promise<any> {
+    const setting = await this.settingsService.create(createSettingDto);
+    return this.transformer.format(setting);
   }
 
   @Get()
@@ -38,10 +40,17 @@ export class SettingsController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Return all settings',
-    type: [Setting],
   })
-  async findAll(): Promise<Setting[]> {
-    return await this.settingsService.findAll();
+  async findAll(): Promise<any> {
+    const settings = await this.settingsService.findAll();
+
+    if (settings.length === 0) {
+      return [];
+    }
+
+    // Return the first setting in old format
+    // This matches the behavior in the original implementation
+    return this.transformer.format(settings[0]);
   }
 
   @Get(':id')
@@ -49,14 +58,14 @@ export class SettingsController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Return the setting',
-    type: Setting,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Setting not found',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Setting> {
-    return await this.settingsService.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<any> {
+    const setting = await this.settingsService.findOne(id);
+    return this.transformer.format(setting);
   }
 
   @Put(':id')
@@ -64,7 +73,6 @@ export class SettingsController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Setting updated successfully',
-    type: Setting,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -74,8 +82,9 @@ export class SettingsController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateSettingDto: UpdateSettingDto,
-  ): Promise<Setting> {
-    return await this.settingsService.update(id, updateSettingDto);
+  ): Promise<any> {
+    const setting = await this.settingsService.update(id, updateSettingDto);
+    return this.transformer.format(setting);
   }
 
   @Delete(':id')
