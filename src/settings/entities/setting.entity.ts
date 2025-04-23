@@ -468,10 +468,16 @@ export class Setting extends CoreEntity {
   @JoinColumn({ name: 'facebook_settings_id' })
   facebookSettings: FacebookSettings;
 
-  @OneToMany(() => DeliveryTime, (deliveryTime) => deliveryTime.setting)
+  @OneToMany(() => DeliveryTime, (deliveryTime) => deliveryTime.setting, {
+    cascade: true,
+    eager: true,
+  })
   deliveryTime: DeliveryTime[];
 
-  @OneToMany(() => PaymentGateway, (paymentGateway) => paymentGateway.setting)
+  @OneToMany(() => PaymentGateway, (paymentGateway) => paymentGateway.setting, {
+    cascade: true,
+    eager: true,
+  })
   paymentGateway: PaymentGateway[];
 }
 
@@ -484,7 +490,9 @@ export class DeliveryTime extends CoreEntity {
   @Column()
   description: string;
 
-  @ManyToOne('Setting', 'deliveryTime', { onDelete: 'CASCADE' })
+  @ManyToOne(() => Setting, (setting) => setting.deliveryTime, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'setting_id' })
   setting: Setting;
 }
@@ -498,7 +506,9 @@ export class PaymentGateway extends CoreEntity {
   @Column()
   title: string;
 
-  @ManyToOne('Setting', 'paymentGateway', { onDelete: 'CASCADE' })
+  @ManyToOne(() => Setting, (setting) => setting.paymentGateway, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'setting_id' })
   setting: Setting;
 }
