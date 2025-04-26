@@ -1,13 +1,7 @@
-import {
-  Entity,
-  Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, Column } from 'typeorm';
 import { CoreEntity } from 'src/common/entities/core.entity';
 
-@Entity('attachments')
+@Entity('attachment')
 export class Attachment extends CoreEntity {
   @Column({ nullable: true })
   thumbnail: string;

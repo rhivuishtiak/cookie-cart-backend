@@ -1,281 +1,408 @@
+// src/database/seeders/settings.seeder.ts
+
 import { DataSource } from 'typeorm';
-import { Setting } from '../../settings/entities/setting.entity';
-import { DeliveryTime } from '../../settings/entities/setting.entity';
-import { PaymentGateway } from '../../settings/entities/setting.entity';
-import { ContactDetails } from '../../settings/entities/setting.entity';
-import { Location } from '../../settings/entities/setting.entity';
-import { ShopSocials } from '../../settings/entities/setting.entity';
-import { SeoSettings } from '../../settings/entities/setting.entity';
-import { ServerInfo } from '../../settings/entities/setting.entity';
-import { CurrencyOptions } from '../../settings/entities/setting.entity';
-import { Maintenance } from '../../settings/entities/setting.entity';
-import { PromoPopup } from '../../settings/entities/setting.entity';
-import { PopUpNotShow } from '../../settings/entities/setting.entity';
-import { LogoSettings } from '../../settings/entities/setting.entity';
-import { EmailEvent } from '../../settings/entities/setting.entity';
-import { EmailAdmin } from '../../settings/entities/setting.entity';
-import { EmailVendor } from '../../settings/entities/setting.entity';
-import { EmailCustomer } from '../../settings/entities/setting.entity';
-import { SmsEvent } from '../../settings/entities/setting.entity';
-import { SmsAdmin } from '../../settings/entities/setting.entity';
-import { SmsVendor } from '../../settings/entities/setting.entity';
-import { SmsCustomer } from '../../settings/entities/setting.entity';
-import { GoogleSettings } from '../../settings/entities/setting.entity';
-import { FacebookSettings } from '../../settings/entities/setting.entity';
-import { BaseSeeder } from './base.seeder';
-import { JsonSeederHelper } from './json.seeder.helper';
-import * as path from 'path';
+import * as settingsJson from '../../db/pickbazar/settings.json';
 
-export class SettingsSeeder extends BaseSeeder {
-  private jsonHelper: JsonSeederHelper;
+import { Attachment } from 'src/common/entities/attachment.entity';
+import { Location } from 'src/common/entities/location.entity';
+import { ContactDetails } from 'src/settings/entities/contact-details.entity';
+import { ShopSocial } from 'src/settings/entities/shop-social.entity';
+import { DeliveryTime } from 'src/settings/entities/delivery-time.entity';
+import { PaymentGateway } from 'src/settings/entities/payment-gateway.entity';
+import { CurrencyOptions } from 'src/settings/entities/currency-options.entity';
+import { SeoSettings } from 'src/settings/entities/seo-settings.entity';
+import { ServerInfo } from 'src/settings/entities/server-info.entity';
+import { PushNotification } from 'src/settings/entities/push-notification.entity';
+import { SmsEvent } from 'src/settings/entities/sms-event.entity';
+import { EmailAdmin } from 'src/settings/entities/email-admin.entity';
+import { EmailVendor } from 'src/settings/entities/email-vendor.entity';
+import { EmailCustomer } from 'src/settings/entities/email-customer.entity';
+import { EmailEvent } from 'src/settings/entities/email-event.entity';
+import { MaintenanceSettings } from 'src/settings/entities/maintenance-settings.entity';
+import { PromoPopup } from 'src/settings/entities/promo-popup.entity';
+import { AppSettings } from 'src/settings/entities/app-settings.entity';
+import { SettingsOptions } from 'src/settings/entities/settings-options.entity';
+import { BaseSeeder } from 'src/database/seeders/base.seeder';
+import { Setting } from 'src/settings/entities/setting.entity';
 
+export default class SettingsSeeder extends BaseSeeder {
   constructor() {
     super('SettingsSeeder');
-    this.jsonHelper = new JsonSeederHelper(
-      path.join(__dirname, '../../db/pickbazar'),
-    );
   }
 
-  async clear(dataSource: DataSource): Promise<void> {
-    await this.runInTransaction(dataSource, async () => {
-      const repositories = [
-        Setting,
-        DeliveryTime,
-        PaymentGateway,
-        ContactDetails,
-        Location,
-        ShopSocials,
-        SeoSettings,
-        ServerInfo,
-        CurrencyOptions,
-        Maintenance,
-        PromoPopup,
-        PopUpNotShow,
-        LogoSettings,
-        EmailEvent,
-        EmailAdmin,
-        EmailVendor,
-        EmailCustomer,
-        SmsEvent,
-        SmsAdmin,
-        SmsVendor,
-        SmsCustomer,
-        GoogleSettings,
-        FacebookSettings,
-      ];
+  public async seed(dataSource: DataSource): Promise<void> {
+    const o = (settingsJson as any).options;
+    const lang = (settingsJson as any).language;
 
-      for (const entity of repositories) {
-        await dataSource.getRepository(entity).delete({});
+    await this.runInTransaction(dataSource, async () => {
+      const m = dataSource.manager;
+
+      //
+      // 1) Clear out old settings module data
+      //
+      await m.delete(Setting, {});
+      await m.delete(SettingsOptions, {});
+      await m.query(`DELETE FROM settings_options_payment_gateways`);
+      await m.delete(DeliveryTime, {});
+      await m.delete(ShopSocial, {});
+      await m.delete(ContactDetails, {});
+      await m.delete(EmailEvent, {});
+      await m.delete(EmailCustomer, {});
+      await m.delete(EmailVendor, {});
+      await m.delete(EmailAdmin, {});
+      await m.delete(SmsEvent, {});
+      await m.delete(PushNotification, {});
+      await m.delete(ServerInfo, {});
+      await m.delete(CurrencyOptions, {});
+      await m.delete(SeoSettings, {});
+      await m.delete(PaymentGateway, {});
+      await m.delete(MaintenanceSettings, {});
+      await m.delete(PromoPopup, {});
+      await m.delete(AppSettings, {});
+
+      //
+      // 2) Payment gateways
+      //
+      const pgEntities = [];
+      if (Array.isArray(o.paymentGateway)) {
+        for (const pg of o.paymentGateway) {
+          const ent = m.create(PaymentGateway, {
+            name: pg.name,
+            title: pg.title,
+          });
+          pgEntities.push(await m.save(ent));
+        }
       }
+
+      //
+      // 3) Currency Options
+      //
+      const currencyOpt = m.create(CurrencyOptions, {
+        formation: o.currencyOptions?.formation,
+        fractions: o.currencyOptions?.fractions,
+      });
+      await m.save(currencyOpt);
+
+      //
+      // 4) SEO Settings
+      //
+      const seo = m.create(SeoSettings, {
+        metaTitle: o.seo?.metaTitle,
+        metaDescription: o.seo?.metaDescription,
+        ogTitle: o.seo?.ogTitle,
+        ogDescription: o.seo?.ogDescription,
+        twitterHandle: o.seo?.twitterHandle,
+        twitterCardType: o.seo?.twitterCardType,
+        metaTags: o.seo?.metaTags,
+        canonicalUrl: o.seo?.canonicalUrl,
+        ogImage: o.seo?.ogImage
+          ? await m.save(
+              m.create(Attachment, {
+                original: o.seo.ogImage.original,
+                thumbnail: o.seo.ogImage.thumbnail,
+              }),
+            )
+          : null,
+      });
+      await m.save(seo);
+
+      //
+      // 5) Attachments for logo & collapseLogo
+      //
+      const logo = await m.save(
+        m.create(Attachment, {
+          original: o.logo.original,
+          thumbnail: o.logo.thumbnail,
+        }),
+      );
+      const collapseLogo = await m.save(
+        m.create(Attachment, {
+          original: o.collapseLogo.original,
+          thumbnail: o.collapseLogo.thumbnail,
+        }),
+      );
+
+      //
+      // 6) ContactDetails + Location + ShopSocials
+      //
+      const loc = await m.save(
+        m.create(Location, {
+          lat: o.contactDetails.location.lat,
+          lng: o.contactDetails.location.lng,
+          zip: o.contactDetails.location.zip,
+          city: o.contactDetails.location.city,
+          state: o.contactDetails.location.state,
+          country: o.contactDetails.location.country,
+          formattedAddress: o.contactDetails.location.formattedAddress,
+        }),
+      );
+      const contact = m.create(ContactDetails, {
+        contact: o.contactDetails.contact,
+        emailAddress: o.contactDetails.emailAddress,
+        website: o.contactDetails.website,
+        location: loc,
+      });
+      await m.save(contact);
+
+      if (Array.isArray(o.contactDetails.socials)) {
+        for (const s of o.contactDetails.socials) {
+          await m.save(
+            m.create(ShopSocial, {
+              url: s.url,
+              icon: s.icon,
+              contactDetails: contact,
+            }),
+          );
+        }
+      }
+
+      //
+      // 7) DeliveryTime
+      //
+      const dtEntities = [];
+      if (Array.isArray(o.deliveryTime)) {
+        for (const dt of o.deliveryTime) {
+          dtEntities.push(
+            m.create(DeliveryTime, {
+              title: dt.title,
+              description: dt.description,
+            }),
+          );
+        }
+      }
+
+      //
+      // 8) ServerInfo
+      //
+      const svc = m.create(ServerInfo, {
+        uploadMaxFilesize: o.server_info.upload_max_filesize,
+        memoryLimit: o.server_info.memory_limit,
+        maxExecutionTime: Number(o.server_info.max_execution_time),
+        maxInputTime: Number(o.server_info.max_input_time),
+        postMaxSize: o.server_info.post_max_size,
+      });
+      await m.save(svc);
+
+      //
+      // 9) PushNotification
+      //
+      const push = m.create(PushNotification, {
+        order: o.pushNotification.all.order,
+        message: o.pushNotification.all.message,
+        storeNotice: o.pushNotification.all.storeNotice,
+      });
+      await m.save(push);
+
+      //
+      // 10) SMS Event (all flags false by default in your JSON)
+      //
+      const sms = m.create(SmsEvent, {
+        statusChangeOrder: o.smsEvent.admin.statusChangeOrder,
+        refundOrder: o.smsEvent.admin.refundOrder,
+        paymentOrder: o.smsEvent.admin.paymentOrder,
+      });
+      await m.save(sms);
+
+      //
+      // 11) Email Admin / Vendor / Customer -> EmailEvent
+      //
+      const eAdmin = await m.save(
+        m.create(EmailAdmin, {
+          statusChangeOrder: o.emailEvent.admin.statusChangeOrder,
+          refundOrder: o.emailEvent.admin.refundOrder,
+          paymentOrder: o.emailEvent.admin.paymentOrder,
+        }),
+      );
+      const eVendor = await m.save(
+        m.create(EmailVendor, {
+          createQuestion: o.emailEvent.vendor.createQuestion,
+          statusChangeOrder: o.emailEvent.vendor.statusChangeOrder,
+          refundOrder: o.emailEvent.vendor.refundOrder,
+          paymentOrder: o.emailEvent.vendor.paymentOrder,
+          createReview: o.emailEvent.vendor.createReview,
+        }),
+      );
+      const eCustomer = await m.save(
+        m.create(EmailCustomer, {
+          statusChangeOrder: o.emailEvent.customer.statusChangeOrder,
+          refundOrder: o.emailEvent.customer.refundOrder,
+          paymentOrder: o.emailEvent.customer.paymentOrder,
+          answerQuestion: o.emailEvent.customer.answerQuestion,
+        }),
+      );
+      const eEvent = await m.save(
+        m.create(EmailEvent, {
+          admin: eAdmin,
+          vendor: eVendor,
+          customer: eCustomer,
+        }),
+      );
+
+      //
+      // 12) Google & Facebook Settings
+      //
+      // const gSettings = await m.save(
+      //   m.create(GoogleSettings, {
+      //     isEnable: o.googleSettings.isEnable ?? false,
+      //     tagManagerId: o.googleSettings.tagManagerId,
+      //   }),
+      // );
+      // const fSettings = await m.save(
+      //   m.create(FacebookSettings, {
+      //     isEnable: o.facebookSettings.isEnable,
+      //     appId: o.facebookSettings.appId,
+      //     pageId: o.facebookSettings.pageId,
+      //   }),
+      // );
+
+      //
+      // 13) MaintenanceSettings + its image
+      //
+      const maintImage = o.maintenance.image
+        ? await m.save(
+            m.create(Attachment, {
+              original: o.maintenance.image.original,
+              thumbnail: o.maintenance.image.thumbnail,
+            }),
+          )
+        : null;
+      const maint = m.create(MaintenanceSettings, {
+        title: o.maintenance.title,
+        description: o.maintenance.description,
+        start: o.maintenance.start,
+        until: o.maintenance.until,
+        isUnderMaintenance: o.isUnderMaintenance,
+        image: maintImage,
+      });
+      await m.save(maint);
+
+      //
+      // 14) PromoPopup + embedded JSON popUpNotShow + its image
+      //
+      const promoImage = await m.save(
+        m.create(Attachment, {
+          original: o.promoPopup.image.original,
+          thumbnail: o.promoPopup.image.thumbnail,
+        }),
+      );
+      const promo = m.create(PromoPopup, {
+        title: o.promoPopup.title,
+        description: o.promoPopup.description,
+        popUpDelay: o.promoPopup.popUpDelay,
+        popUpExpiredIn: o.promoPopup.popUpExpiredIn,
+        isPopUpNotShow: o.promoPopup.isPopUpNotShow,
+        popUpNotShow: o.promoPopup.popUpNotShow,
+        image: promoImage,
+      });
+      await m.save(promo);
+
+      //
+      // 15) AppSettings
+      //
+      const appSet = m.create(AppSettings, {
+        lastCheckingTime: new Date(o.app_settings.last_checking_time),
+        trust: o.app_settings.trust,
+      });
+      await m.save(appSet);
+
+      //
+      // 16) Build & save SettingsOptions
+      //
+      const opts = m.create(SettingsOptions, {
+        seo,
+        logo,
+        collapseLogo,
+        useOtp: o.useOtp,
+        useGoogleMap: o.useGoogleMap,
+        enableTerms: o.enableTerms,
+        isMultiCommissionRate: o.isMultiCommissionRate,
+        enableCoupons: o.enableCoupons,
+        enableReviewPopup: o.enableReviewPopup,
+        reviewSystemValue: o.reviewSystem.value,
+        reviewSystemName: o.reviewSystem.name,
+
+        currency: o.currency,
+        currencyOptions: currencyOpt,
+        taxClass: Number(o.taxClass),
+        siteTitle: o.siteTitle,
+        signupPoints: o.signupPoints,
+        siteSubtitle: o.siteSubtitle,
+        shippingClass: Number(o.shippingClass),
+        deliveryTime: dtEntities,
+
+        contactDetails: contact,
+        paymentGateways: pgEntities,
+        defaultPaymentGateway: pgEntities[0] ?? null,
+        useEnableGateway: o.useEnableGateway,
+        useCashOnDelivery: o.useCashOnDelivery,
+        minimumOrderAmount: o.minimumOrderAmount,
+        freeShipping: o.freeShipping,
+        freeShippingAmount: o.freeShippingAmount,
+        useMustVerifyEmail: o.useMustVerifyEmail,
+        maximumQuestionLimit: o.maximumQuestionLimit,
+        currencyToWalletRatio: o.currencyToWalletRatio,
+        stripeCardOnly: o.StripeCardOnly,
+        guestCheckout: o.guestCheckout,
+
+        serverInfo: svc,
+        pushNotification: push,
+        smsEvent: sms,
+        emailEvent: eEvent,
+
+        // googleSettings: gSettings,
+        // facebookSettings: fSettings,
+
+        useAi: o.useAi,
+        defaultAi: o.defaultAi,
+        maxShopDistance: o.maxShopDistance,
+
+        siteLink: o.siteLink,
+        copyrightText: o.copyrightText,
+        externalText: o.externalText,
+        externalLink: o.externalLink,
+
+        maintenanceSettings: maint,
+        promoPopup: promo,
+        appSettings: appSet,
+      });
+
+      const savedOpts = await m.save(opts);
+
+      //
+      // 17) And finally the root Settings
+      //
+      const root = m.create(Setting, {
+        language: lang,
+        // translatedLanguages defaults to empty array
+        options: savedOpts,
+      });
+      await m.save(root);
     });
   }
 
-  async seed(dataSource: DataSource): Promise<void> {
+  public async clear(dataSource: DataSource): Promise<void> {
+    // wipe everything under settings modules
     await this.runInTransaction(dataSource, async () => {
-      // First, clear existing data
-      await this.clear(dataSource);
-
-      // Seed from JSON with transformation
-      await this.jsonHelper.seedFromJson(
-        dataSource,
-        'Setting',
-        'settings.json',
-        (data) => {
-          // Transform the JSON data to match our entity structure
-          const options = data.options;
-
-          return {
-            // Basic Settings
-            language: data.language,
-            translated_languages: options.translated_languages || [],
-            currency: options.currency,
-            currencyToWalletRatio: options.currencyToWalletRatio,
-            defaultAi: options.defaultAi,
-            defaultPaymentGateway: 'stripe',
-            freeShipping: options.freeShipping,
-            freeShippingAmount: options.freeShippingAmount,
-            guestCheckout: options.guestCheckout,
-            isProductReview: options.isProductReview,
-            maximumQuestionLimit: options.maximumQuestionLimit,
-            maxShopDistance: options.maxShopDistance ?? 0,
-            minimumOrderAmount: options.minimumOrderAmount,
-            shippingClass: parseInt(options.shippingClass),
-            signupPoints: options.signupPoints,
-            siteSubtitle: options.siteSubtitle,
-            siteTitle: options.siteTitle,
-            StripeCardOnly: options.StripeCardOnly,
-            taxClass: parseInt(options.taxClass),
-            useAi: options.useAi,
-            useCashOnDelivery: options.useCashOnDelivery,
-            useEnableGateway: options.useEnableGateway,
-            useGoogleMap: options.useGoogleMap,
-            useMustVerifyEmail: options.useMustVerifyEmail,
-            useOtp: options.useOtp,
-            isUnderMaintenance: options.isUnderMaintenance,
-            isPromoPopUp: options.isPromoPopUp,
-            isMultiCommissionRate: options.isMultiCommissionRate,
-            enableTerms: options.enableTerms,
-            enableCoupons: options.enableCoupons,
-            enableEmailForDigitalProduct:
-              options.enableEmailForDigitalProduct || false,
-            reviewSystem: options.reviewSystem?.value || 'default',
-            siteLink: options.siteLink,
-            copyrightText: options.copyrightText,
-            externalText: options.externalText,
-            externalLink: options.externalLink,
-
-            // Contact Details
-            contactDetails: {
-              contact: options.contactDetails.contact,
-              website: options.contactDetails.website,
-              location: {
-                lat: options.contactDetails.location.lat,
-                lng: options.contactDetails.location.lng,
-                city: options.contactDetails.location.city,
-                state: options.contactDetails.location.state,
-                country: options.contactDetails.location.country,
-                zip: options.contactDetails.location.zip,
-                formattedAddress:
-                  options.contactDetails.location.formattedAddress,
-              },
-              socials: options.contactDetails.socials.map((social) => ({
-                icon: social.icon,
-                url: social.url,
-              })),
-            },
-
-            // SEO Settings
-            seo: {
-              metaTitle: options.seo.metaTitle,
-              metaDescription: options.seo.metaDescription,
-              ogTitle: options.seo.ogTitle,
-              ogDescription: options.seo.ogDescription,
-              ogImage: options.seo.ogImage,
-              twitterHandle: options.seo.twitterHandle,
-              twitterCardType: options.seo.twitterCardType,
-              metaTags: options.seo.metaTags,
-              canonicalUrl: options.seo.canonicalUrl,
-            },
-
-            // Server Info
-            server_info: {
-              memory_limit: options.server_info.memory_limit,
-              post_max_size: options.server_info.post_max_size,
-              max_input_time: options.server_info.max_input_time,
-              max_execution_time: options.server_info.max_execution_time,
-              upload_max_filesize: options.server_info.upload_max_filesize,
-            },
-
-            // Currency Options
-            currencyOptions: {
-              formation: options.currencyOptions.formation,
-              fractions: options.currencyOptions.fractions,
-            },
-
-            // Maintenance Settings
-            maintenance: {
-              title: options.maintenance.title,
-              description: options.maintenance.description,
-              start: options.maintenance.start,
-              until: options.maintenance.until,
-              isUnderMaintenance: options.isUnderMaintenance,
-              buttonTitleOne: options.maintenance.buttonTitleOne,
-              buttonTitleTwo: options.maintenance.buttonTitleTwo,
-              newsLetterTitle: options.maintenance.newsLetterTitle,
-              newsLetterDescription: options.maintenance.newsLetterDescription,
-              aboutUsTitle: options.maintenance.aboutUsTitle,
-              aboutUsDescription: options.maintenance.aboutUsDescription,
-              isOverlayColor: options.maintenance.isOverlayColor,
-              overlayColor: options.maintenance.overlayColor,
-              overlayColorRange: options.maintenance.overlayColorRange,
-            },
-
-            // Promo Popup Settings
-            promoPopup: {
-              title: options.promoPopup.title,
-              description: options.promoPopup.description,
-              popUpDelay: options.promoPopup.popUpDelay,
-              popUpExpiredIn: options.promoPopup.popUpExpiredIn,
-              isPopUpNotShow: options.promoPopup.isPopUpNotShow,
-              popUpNotShow: {
-                title: options.promoPopup.popUpNotShow.title,
-                popUpExpiredIn: options.promoPopup.popUpNotShow.popUpExpiredIn,
-              },
-            },
-
-            // Logo Settings
-            logo: {
-              original: options.logo.original,
-              thumbnail: options.logo.thumbnail,
-            },
-
-            // Email Event Settings
-            emailEvent: {
-              admin: {
-                refundOrder: options.emailEvent.admin.refundOrder,
-                paymentOrder: options.emailEvent.admin.paymentOrder,
-                statusChangeOrder: options.emailEvent.admin.statusChangeOrder,
-              },
-              vendor: {
-                refundOrder: options.emailEvent.vendor.refundOrder,
-                createReview: options.emailEvent.vendor.createReview,
-                paymentOrder: options.emailEvent.vendor.paymentOrder,
-                createQuestion: options.emailEvent.vendor.createQuestion,
-                statusChangeOrder: options.emailEvent.vendor.statusChangeOrder,
-              },
-              customer: {
-                refundOrder: options.emailEvent.customer.refundOrder,
-                paymentOrder: options.emailEvent.customer.paymentOrder,
-                answerQuestion: options.emailEvent.customer.answerQuestion,
-                statusChangeOrder:
-                  options.emailEvent.customer.statusChangeOrder,
-              },
-            },
-
-            // SMS Event Settings
-            smsEvent: {
-              admin: {
-                refundOrder: options.smsEvent.admin.refundOrder,
-                paymentOrder: options.smsEvent.admin.paymentOrder,
-                statusChangeOrder: options.smsEvent.admin.statusChangeOrder,
-              },
-              vendor: {
-                refundOrder: options.smsEvent.vendor.refundOrder,
-                paymentOrder: options.smsEvent.vendor.paymentOrder,
-                statusChangeOrder: options.smsEvent.vendor.statusChangeOrder,
-              },
-              customer: {
-                refundOrder: options.smsEvent.customer.refundOrder,
-                paymentOrder: options.smsEvent.customer.paymentOrder,
-                statusChangeOrder: options.smsEvent.customer.statusChangeOrder,
-              },
-            },
-
-            // Delivery and Payment Settings
-            deliveryTime: options.deliveryTime.map((time) => ({
-              title: time.title,
-              description: time.description,
-            })),
-            paymentGateway: options.paymentGateway.map((gateway) => ({
-              name: gateway.name,
-              title: gateway.title,
-            })),
-
-            // Google Settings
-            googleSettings: {
-              isEnable: options.googleSettings?.isEnable || false,
-              tagManagerId: options.googleSettings?.tagManagerId || '',
-            },
-
-            // Facebook Settings
-            facebookSettings: {
-              isEnable: options.facebookSettings?.isEnable || false,
-              appId: options.facebookSettings?.appId || '',
-              pageId: options.facebookSettings?.pageId || '',
-            },
-          };
-        },
-      );
+      const m = dataSource.manager;
+      await m.delete(Setting, {});
+      await m.delete(SettingsOptions, {});
+      await m.query(`DELETE FROM settings_options_payment_gateways`);
+      await m.delete(DeliveryTime, {});
+      await m.delete(ShopSocial, {});
+      await m.delete(ContactDetails, {});
+      await m.delete(EmailEvent, {});
+      await m.delete(EmailCustomer, {});
+      await m.delete(EmailVendor, {});
+      await m.delete(EmailAdmin, {});
+      await m.delete(SmsEvent, {});
+      await m.delete(PushNotification, {});
+      await m.delete(ServerInfo, {});
+      await m.delete(CurrencyOptions, {});
+      await m.delete(SeoSettings, {});
+      await m.delete(PaymentGateway, {});
+      await m.delete(MaintenanceSettings, {});
+      await m.delete(PromoPopup, {});
+      await m.delete(AppSettings, {});
     });
   }
 }

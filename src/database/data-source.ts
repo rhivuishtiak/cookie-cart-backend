@@ -16,6 +16,7 @@ export default new DataSource({
   database: configService.get('DB_DATABASE'),
   entities: [
     'src/common/entities/attachment.entity.ts',
+    'src/common/entities/location.entity.ts',
     'src/settings/entities/*.entity.ts',
   ],
   migrations: ['src/database/migrations/*{.ts,.js}'],

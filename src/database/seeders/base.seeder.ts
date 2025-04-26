@@ -9,7 +9,7 @@ export interface ISeeder {
 export abstract class BaseSeeder implements ISeeder {
   protected logger: Logger;
 
-  constructor(protected readonly name: string) {
+  protected constructor(protected readonly name: string) {
     this.logger = new Logger(name);
   }
 

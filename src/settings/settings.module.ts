@@ -3,45 +3,55 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { SettingsService } from './settings.service';
 import { SettingsController } from './settings.controller';
 import { Setting } from './entities/setting.entity';
-import { ContactDetails } from './entities/setting.entity';
-import { Location } from './entities/setting.entity';
-import { ShopSocials } from './entities/setting.entity';
-import { DeliveryTime } from './entities/setting.entity';
-import { PaymentGateway } from './entities/setting.entity';
-import { LogoSettings } from './entities/setting.entity';
-import { SeoSettings } from './entities/setting.entity';
-import { ServerInfo } from './entities/setting.entity';
-import { CurrencyOptions } from './entities/setting.entity';
-import { Maintenance } from './entities/setting.entity';
-import { PromoPopup } from './entities/setting.entity';
-import { PopUpNotShow } from './entities/setting.entity';
-import { EmailEvent } from './entities/setting.entity';
-import { SmsEvent } from './entities/setting.entity';
-import { GoogleSettings } from './entities/setting.entity';
-import { FacebookSettings } from './entities/setting.entity';
-
-const entities = [
-  Setting,
-  ContactDetails,
-  Location,
-  ShopSocials,
-  DeliveryTime,
-  PaymentGateway,
-  LogoSettings,
-  SeoSettings,
-  ServerInfo,
-  CurrencyOptions,
-  Maintenance,
-  PromoPopup,
-  PopUpNotShow,
-  EmailEvent,
-  SmsEvent,
-  GoogleSettings,
-  FacebookSettings,
-];
+import { SettingsOptions } from './entities/settings-options.entity';
+import { DeliveryTime } from './entities/delivery-time.entity';
+import { ContactDetails } from './entities/contact-details.entity';
+import { ShopSocial } from './entities/shop-social.entity';
+import { Location } from 'src/common/entities/location.entity';
+import { Attachment } from 'src/common/entities/attachment.entity';
+import { SeoSettings } from './entities/seo-settings.entity';
+import { CurrencyOptions } from './entities/currency-options.entity';
+import { PaymentGateway } from './entities/payment-gateway.entity';
+import { EmailEvent } from './entities/email-event.entity';
+import { EmailAdmin } from './entities/email-admin.entity';
+import { EmailVendor } from './entities/email-vendor.entity';
+import { EmailCustomer } from './entities/email-customer.entity';
+import { GoogleSettings } from './entities/google-settings.entity';
+import { FacebookSettings } from './entities/facebook-settings.entity';
+import { ServerInfo } from './entities/server-info.entity';
+import { PushNotification } from './entities/push-notification.entity';
+import { SmsEvent } from './entities/sms-event.entity';
+import { MaintenanceSettings } from './entities/maintenance-settings.entity';
+import { PromoPopup } from './entities/promo-popup.entity';
+import { AppSettings } from './entities/app-settings.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature(entities)],
+  imports: [
+    TypeOrmModule.forFeature([
+      Setting,
+      SettingsOptions,
+      DeliveryTime,
+      ContactDetails,
+      ShopSocial,
+      Location,
+      Attachment,
+      SeoSettings,
+      CurrencyOptions,
+      PaymentGateway,
+      EmailEvent,
+      EmailAdmin,
+      EmailVendor,
+      EmailCustomer,
+      GoogleSettings,
+      FacebookSettings,
+      ServerInfo,
+      PushNotification,
+      SmsEvent,
+      MaintenanceSettings,
+      PromoPopup,
+      AppSettings,
+    ]),
+  ],
   controllers: [SettingsController],
   providers: [SettingsService],
   exports: [SettingsService],

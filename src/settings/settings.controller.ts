@@ -1,104 +1,79 @@
 import {
-  Body,
   Controller,
-  Delete,
   Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseIntPipe,
   Post,
   Put,
+  Delete,
+  Param,
+  Body,
+  ParseIntPipe,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { SettingsService } from './settings.service';
 import { CreateSettingDto } from './dto/create-setting.dto';
 import { UpdateSettingDto } from './dto/update-setting.dto';
-import { SettingsService } from './settings.service';
-import { SettingResponseTransformer } from './transformers/setting-response.transformer';
+import { Setting } from './entities/setting.entity';
 
 @ApiTags('settings')
 @Controller('settings')
 export class SettingsController {
-  private readonly transformer = SettingResponseTransformer.getInstance();
-
-  constructor(private readonly settingsService: SettingsService) {}
-
-  @Post()
-  @ApiOperation({ summary: 'Create a new setting' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Setting created successfully',
-  })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async create(@Body() createSettingDto: CreateSettingDto): Promise<any> {
-    const setting = await this.settingsService.create(createSettingDto);
-    return this.transformer.format(setting);
-  }
+  constructor(private readonly service: SettingsService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all settings' })
   @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Return all settings',
+    status: 200,
+    description: 'List of settings.',
+    type: [Setting],
   })
-  async findAll(): Promise<any> {
-    const settings = await this.settingsService.findAll();
-
-    if (settings.length === 0) {
-      return [];
-    }
-
-    // Return the first setting in old format
-    // This matches the behavior in the original implementation
-    return this.transformer.format(settings[0]);
+  getAll(): Promise<Setting[]> {
+    return this.service.findAll();
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a setting by id' })
   @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Return the setting',
+    status: 200,
+    description: 'The found setting.',
+    type: Setting,
   })
+  getOne(@Param('id', ParseIntPipe) id: number): Promise<Setting> {
+    return this.service.findOne(id);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new setting' })
   @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Setting not found',
+    status: 201,
+    description: 'The created setting.',
+    type: Setting,
   })
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<any> {
-    const setting = await this.settingsService.findOne(id);
-    return this.transformer.format(setting);
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body() dto: CreateSettingDto): Promise<Setting> {
+    return this.service.create(dto);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Update a setting' })
   @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Setting updated successfully',
+    status: 200,
+    description: 'The updated setting.',
+    type: Setting,
   })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Setting not found',
-  })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async update(
+  update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateSettingDto: UpdateSettingDto,
-  ): Promise<any> {
-    const setting = await this.settingsService.update(id, updateSettingDto);
-    return this.transformer.format(setting);
+    @Body() dto: UpdateSettingDto,
+  ): Promise<Setting> {
+    return this.service.update(id, dto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a setting' })
-  @ApiResponse({
-    status: HttpStatus.NO_CONTENT,
-    description: 'Setting deleted successfully',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Setting not found',
-  })
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return await this.settingsService.remove(id);
+  @ApiResponse({ status: 204, description: 'Setting deleted.' })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.service.remove(id);
   }
 }
