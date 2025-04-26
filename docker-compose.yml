@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  api:
+    container_name: cookie-cart-api-${NODE_ENV:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${NODE_ENV:-dev}
+      args:
+        - NODE_ENV=${NODE_ENV:-dev}
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - "${PORT:-5000}:${PORT:-5000}"
+    env_file:
+      - .env.${NODE_ENV:-dev}
+    depends_on:
+      - postgres
+    networks:
+      - cookie-network
+    command: npm run start:${NODE_ENV:-dev}
+    restart: unless-stopped
+
+  postgres:
+    container_name: cookie-cart-db-${NODE_ENV:-dev}
+    image: postgres:14-alpine
+    volumes:
+      - postgres_data_${NODE_ENV:-dev}:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-dev_password}
+      - POSTGRES_USER=${DB_USERNAME:-postgres}
+      - POSTGRES_DB=${DB_DATABASE:-cookie_cart}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    networks:
+      - cookie-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_DATABASE:-cookie_cart_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  cookie-network:
+    driver: bridge
+
+volumes:
+  postgres_data_dev:
+    name: cookie-cart-db-data-dev
+  postgres_data_stg:
+    name: cookie-cart-db-data-stg
+  postgres_data_prod:
+    name: cookie-cart-db-data-prod 
