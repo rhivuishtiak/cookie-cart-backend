@@ -1,9 +1,16 @@
-import { Type } from 'class-transformer';
+import {
+  CreateDateColumn,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
-export class CoreEntity {
+export abstract class CoreEntity {
+  @PrimaryGeneratedColumn()
   id: number;
-  @Type(() => Date)
+
+  @CreateDateColumn()
   created_at: Date;
-  @Type(() => Date)
+
+  @UpdateDateColumn()
   updated_at: Date;
 }

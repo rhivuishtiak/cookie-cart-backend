@@ -1,6 +1,6 @@
-import { CoreEntity } from '../../common/entities/core.entity';
-import { Attachment } from '../../common/entities/attachment.entity';
-import { ShopSocials } from '../../settings/entities/setting.entity';
+import { CoreEntity } from 'src/common/entities/core.entity';
+import { Attachment } from 'src/common/entities/attachment.entity';
+import { ShopSocial } from 'src/settings/entities/shop-social.entity';
 
 export class Author extends CoreEntity {
   bio?: string;
@@ -14,7 +14,7 @@ export class Author extends CoreEntity {
   products_count?: number;
   quote?: string;
   slug?: string;
-  socials?: ShopSocials;
+  socials?: ShopSocial;
   language?: string;
   translated_languages?: string[];
 }

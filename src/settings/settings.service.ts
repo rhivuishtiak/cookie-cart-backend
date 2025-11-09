@@ -1,33 +1,78 @@
-import { Injectable } from '@nestjs/common';
-import { plainToClass } from 'class-transformer';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Setting } from './entities/setting.entity';
 import { CreateSettingDto } from './dto/create-setting.dto';
 import { UpdateSettingDto } from './dto/update-setting.dto';
-import { Setting } from './entities/setting.entity';
-import settingsJson from '@db/settings.json';
-
-const settings = plainToClass(Setting, settingsJson);
 
 @Injectable()
 export class SettingsService {
-  private settings: Setting = settings;
+  constructor(
+    @InjectRepository(Setting)
+    private readonly settingRepo: Repository<Setting>,
+  ) {}
 
-  create(createSettingDto: CreateSettingDto) {
-    return this.settings;
+  private readonly relations = [
+    'options',
+    'options.deliveryTime',
+    'options.contactDetails',
+    'options.contactDetails.socials',
+    'options.contactDetails.location',
+    'options.logo',
+    'options.seo',
+    'options.currencyOptions',
+    'options.emailEvent',
+    'options.emailEvent.admin',
+    'options.emailEvent.vendor',
+    'options.emailEvent.customer',
+    'options.googleSettings',
+    'options.facebookSettings',
+  ];
+
+  async findAll(): Promise<Setting[]> {
+    return this.settingRepo.find({ relations: this.relations });
   }
 
-  findAll() {
-    return this.settings;
+  async findOne(id: number): Promise<Setting> {
+    const setting = await this.settingRepo.findOne({
+      where: { id },
+      relations: this.relations,
+    });
+    if (!setting) {
+      throw new NotFoundException(`Setting with id ${id} not found`);
+    }
+    return setting;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} setting`;
+  async create(dto: CreateSettingDto): Promise<Setting> {
+    try {
+      const setting = this.settingRepo.create(dto);
+      return await this.settingRepo.save(setting);
+    } catch (error) {
+      throw new BadRequestException(`Error creating setting: ${error.message}`);
+    }
   }
 
-  update(id: number, updateSettingDto: UpdateSettingDto) {
-    return this.settings;
+  async update(id: number, dto: UpdateSettingDto): Promise<Setting> {
+    const setting = await this.findOne(id);
+    Object.assign(setting, dto);
+    try {
+      return await this.settingRepo.save(setting);
+    } catch (error) {
+      throw new BadRequestException(`Error updating setting: ${error.message}`);
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} setting`;
+  async remove(id: number): Promise<void> {
+    const setting = await this.findOne(id);
+    try {
+      await this.settingRepo.remove(setting);
+    } catch (error) {
+      throw new BadRequestException(`Error deleting setting: ${error.message}`);
+    }
   }
 }

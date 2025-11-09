@@ -1,7 +1,7 @@
 import { CoreEntity } from '../../common/entities/core.entity';
 import { Attachment } from '../../common/entities/attachment.entity';
-import { ShopSocials } from '../../settings/entities/setting.entity';
-import { Type } from '../../types/entities/type.entity';
+import { Type } from 'src/types/entities/type.entity';
+import { ShopSocial } from 'src/settings/entities/shop-social.entity';
 
 export class Manufacturer extends CoreEntity {
   cover_image?: Attachment;
@@ -11,7 +11,7 @@ export class Manufacturer extends CoreEntity {
   name: string;
   products_count?: number;
   slug?: string;
-  socials?: ShopSocials;
+  socials?: ShopSocial;
   type: Type;
   type_id?: string;
   website?: string;
